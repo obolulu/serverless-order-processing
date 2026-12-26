@@ -46,7 +46,7 @@ Logs, failures, metrics -> Application Insights
 | [x] | A3 | **Deploy:** Bicep, database setup, code (from here, follow [azure-checklist.md](azure-checklist.md)) | Seeded rows are visible; all functions are listed |
 | [x] | A4 | **Order workflow and failure paths** | T1-T10 and X1-X3 pass on Azure |
 | [x] | A5 | **Reporting** | T11 and X4 pass on Azure |
-| [ ] | A6 | **Monitoring:** failure query, alert, screenshots | A failed step can be traced to its cause |
+| [x] | A6 | **Monitoring:** failure query, alert, screenshots | A failed step can be traced to its cause |
 | [ ] | A7 | **README**, five answers in Azure terms, diagram (student) | Checklists in submission.md are complete |
 | [ ] | A8 | **Video**, submission, then delete the resource group | Links open in a private window; no resources remain |
 

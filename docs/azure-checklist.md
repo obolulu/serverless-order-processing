@@ -294,10 +294,10 @@ It matches only workflows that ended as Failed. The general `exceptions` query w
 
 Save these before deleting anything:
 
-- [ ] Screenshots: resource group, function list, database tables, the `order-uploaded` subscription and its filter.
+- [x] Screenshots: resource group, function list, database tables, the `order-uploaded` subscription and its filter. Saved in [evidence/screenshots](evidence/screenshots/).
 - [ ] For every test: query result and instance history.
 - [ ] The reports for X4 and T11.
-- [ ] The failure queries for X3 and the alert.
+- [x] The failure queries for X3 and the alert.
 - [ ] The items in the video list of [submission.md](submission.md), with its AWS names read as their Azure equivalents from [azure-plan.md](azure-plan.md).
 
 Before recording, run one query to wake the database, and switch the timer on so that a report happens in time.

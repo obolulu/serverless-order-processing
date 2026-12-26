@@ -1,6 +1,6 @@
 # Project Plan
 
-**Status (2026-12-26):** phases A3 to A5 are **done**: everything is deployed to `order-lab` in France Central, and all 15 tests passed on Azure. The README is updated with the results; only the diagram is missing from phase A7. The failure alert works: a second X3 run triggered it and the email arrived. Next: the screenshots (phase A6), section 13 of the [Azure checklist](docs/azure-checklist.md). What is left to submit: [submission.md](docs/submission.md). Repository: <https://github.com/obolulu/serverless-order-processing>
+**Status (2026-12-26):** phases A3 to A6 are **done**: everything is deployed to `order-lab` in France Central, and all 15 tests passed on Azure. The README is updated with the results; only the diagram is missing from phase A7. The failure alert works and the screenshots are saved. Next: the diagram (student), then the video (phase A8). What is left to submit: [submission.md](docs/submission.md). Repository: <https://github.com/obolulu/serverless-order-processing>
 
 Phases, risks and task details: [azure-plan.md](docs/azure-plan.md)
 
