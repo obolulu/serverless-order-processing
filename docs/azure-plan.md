@@ -1,6 +1,6 @@
 # Azure Port: Plan and Task Details
 
-**Why:** the instructor allows Azure instead of AWS (reported by the student on 2026-12-25; keep the written confirmation). The brief still names AWS services, so each one is replaced by its closest Azure equivalent. Business rules do not change: [decisions.md](decisions.md) still applies.
+**Why:** the instructor allows Azure instead of AWS (reported by the student on 2026-12-25; keep the written confirmation). The brief still names AWS services, so each one is replaced by its closest Azure equivalent. Business rules do not change: the [design decisions](../README.md#business-assumptions-and-design-decisions) still apply.
 
 The finished AWS version is kept unchanged in `aws/` as the reference. Nothing in it is imported by the Azure version.
 
@@ -57,6 +57,7 @@ Logs, failures, metrics -> Application Insights
 - **ODBC driver:** Microsoft lists Driver 18 for Python 3.11 and later on Functions. Confirm at the first deployment.
 - **Auto-pause:** a paused database refuses the first connections. The busy retries wait 60 seconds in total; before the video, wake it with a query.
 - **Not confirmed in Microsoft's documentation:** that Event Grid writes base64 to storage queues, as `host.json` expects, and that the queue-level roles in Bicep are enough. If either is wrong, no order starts, or failed messages do not reach the poison queue.
+- **Instance limit:** `maximumInstanceCount` is 5, but [users report](https://github.com/Azure/Azure-Functions/issues/2669) apps going above it. Watch the instance count and database connections during the tests.
 - **Role assignments** can take minutes to work after deployment.
 - **Region:** student subscriptions may limit regions and SQL or Flex availability. Check before A3.
 

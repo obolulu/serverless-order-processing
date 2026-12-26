@@ -10,7 +10,7 @@ The brief asks for AWS. The student reported on 2026-12-25 that Azure is allowed
 
 - `PLAN.md`: current status. Read it first, and update it when a phase is done.
 - `docs/azure-plan.md`: architecture, phases, module contracts. Read before writing code.
-- `docs/decisions.md`: business rules and their reasons. Read before writing business logic.
+- `README.md`: overview, business rules and their reasons ("Business assumptions and design decisions"), answers to the brief's questions. Read before writing business logic, and keep it correct when the code changes.
 - `docs/test-results.md`: test scenarios and results.
 - `docs/azure-checklist.md`: steps for deploying, testing on Azure and cleaning up.
 - `docs/submission.md`: README, video and repository checklists.

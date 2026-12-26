@@ -4,7 +4,7 @@
 
 Phases, risks and task details: [azure-plan.md](docs/azure-plan.md)
 
-Other docs: [decisions](docs/decisions.md) | [tests](docs/test-results.md) | [Azure checklist](docs/azure-checklist.md) | [submission](docs/submission.md)
+Other docs: [README with the design decisions](README.md) | [tests](docs/test-results.md) | [Azure checklist](docs/azure-checklist.md) | [submission](docs/submission.md)
 
 The AWS version was finished locally (436 tests pass) but never deployed. It is kept in `aws/`, with its own [plan](aws/PLAN.md).
 
