@@ -1,6 +1,6 @@
 # Project Plan
 
-**Status (2026-12-26):** moving from AWS to Azure. The Azure code is **written, not verified on Azure** (phase A1): all local tests pass, but nothing has been deployed. Next: phase A2, which needs the student. From there, follow the [Azure checklist](docs/azure-checklist.md). Git is not set up yet.
+**Status (2026-12-26):** moving from AWS to Azure. The Azure code is **written, not verified on Azure** (phase A1): all local tests pass, but nothing has been deployed. Next: phase A2, which needs the student. From there, follow the [Azure checklist](docs/azure-checklist.md). Repository: <https://github.com/obolulu/serverless-order-processing>
 
 Phases, risks and task details: [azure-plan.md](docs/azure-plan.md)
 
