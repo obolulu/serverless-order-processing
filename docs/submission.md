@@ -4,18 +4,18 @@ Two links are submitted: the GitHub repository and the video. Both must open for
 
 ## Repository checklist
 
-- [ ] All activity source code: `app/activities/`
+- [x] All activity source code: `app/activities/`
 - [ ] Both workflow definitions: `app/workflows/`. The brief asks for Amazon States Language (JSON); ask the instructor whether the Python code is accepted
 - [x] Event rule: `orderUploaded` in `infra/main.bicep`, linked from the README
 - [x] Schedule: `report_timer` in `app/function_app.py` and `REPORT_SCHEDULE` in `infra/main.bicep`, linked from the README
-- [ ] Database schema: `sql/schema.sql`
+- [x] Database schema: `sql/schema.sql`
 - [ ] Decide whether the unused AWS version in `aws/` is submitted. The README explains it for now
-- [ ] Seed data or scripts
-- [ ] Sample order files and test data
+- [x] Seed data and script: `data/`, `scripts/setup_database.py`
+- [x] Sample order files and test data: `samples/`
 - [ ] Architecture diagram, prepared by the student
-- [ ] Test scenarios and results
-- [x] README (update the status and results after the Azure tests)
-- [ ] No credentials or other secrets
+- [x] Test scenarios and results: `docs/test-results.md`, with evidence in `docs/evidence/`
+- [x] README
+- [x] No credentials or other secrets (files and git history searched 2026-12-26; check again after adding screenshots)
 
 ## README checklist
 
@@ -30,7 +30,7 @@ Two links are submitted: the GitHub repository and the video. Both must open for
 
 ## Architecture questions
 
-Answered in the [README](../README.md#architecture-and-scalability-questions). After the Azure tests, add what T1, X1 and X3 really showed, such as the time per order, and update any figure that changed.
+Answered in the [README](../README.md#architecture-and-scalability-questions), with what the Azure tests showed.
 
 ## Video checklist (5-10 minutes)
 

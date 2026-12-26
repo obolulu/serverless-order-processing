@@ -282,7 +282,13 @@ traces | where timestamp > ago(24h) and message has "ORD-2004" | project timesta
 ```
 
 - [ ] For X3, the history shows `finalize_order` as failed, then `compensate_order`, and the instance as `Failed`.
-- [ ] Alert: run the `exceptions` query, choose **New alert rule**, threshold more than 0 over 5 minutes, with an email action group. Run X3 again with a new ID and check that the mail arrives. Delete the rule afterwards if it costs money.
+- [x] Alert: run the query below, choose **New alert rule**, threshold more than 0 over 15 minutes, checked every 5 minutes, with an email action group. Run X3 again with a new ID and check that the mail arrives. The rule costs a little while it exists; section 14 deletes it with the resource group.
+
+```kusto
+exceptions | where operation_Name in ("order_processing", "reporting")
+```
+
+It matches only workflows that ended as Failed. The general `exceptions` query would also send mail for retries that later succeed, such as when the database wakes up. The period is 15 minutes because logs can arrive almost 3 minutes late.
 
 ## 13. Evidence
 

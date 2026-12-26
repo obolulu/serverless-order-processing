@@ -1,0 +1,64 @@
+timestamp | step | state | reason
+2026-12-26T20:27:48.5259866Z | order_processing | Started | 
+2026-12-26T20:27:48.5791784Z | validate_order | Scheduled | order_processing
+2026-12-26T20:27:48.5909486Z | order_processing | Awaited | 
+2026-12-26T20:27:48.6841708Z | validate_order | Started | 
+2026-12-26T20:27:49.4438293Z | validate_order | Completed | 
+2026-12-26T20:27:49.5142025Z | register_order | Scheduled | order_processing
+2026-12-26T20:27:49.5160135Z | order_processing | Awaited | 
+2026-12-26T20:27:49.5317707Z | register_order | Started | 
+2026-12-26T20:27:49.808311Z | register_order | Completed | 
+2026-12-26T20:27:49.8448261Z | check_customer | Scheduled | order_processing
+2026-12-26T20:27:49.8451658Z | check_product | Scheduled | order_processing
+2026-12-26T20:27:49.8456433Z | order_processing | Awaited | 
+2026-12-26T20:27:49.8595365Z | check_customer | Started | 
+2026-12-26T20:27:49.8668515Z | check_product | Started | 
+2026-12-26T20:27:50.0501385Z | check_product | Completed | 
+2026-12-26T20:27:50.0811546Z | order_processing | Awaited | 
+2026-12-26T20:27:50.0848298Z | check_customer | Completed | 
+2026-12-26T20:27:50.1409777Z | calculate_total | Scheduled | order_processing
+2026-12-26T20:27:50.1415798Z | order_processing | Awaited | 
+2026-12-26T20:27:50.1568849Z | calculate_total | Started | 
+2026-12-26T20:27:50.161783Z | calculate_total | Completed | 
+2026-12-26T20:27:50.1879804Z | reserve_inventory | Scheduled | order_processing
+2026-12-26T20:27:50.1885418Z | order_processing | Awaited | 
+2026-12-26T20:27:50.2017569Z | reserve_inventory | Started | 
+2026-12-26T20:27:50.3929973Z | reserve_inventory | Completed | 
+2026-12-26T20:27:50.4229414Z | process_payment | Scheduled | order_processing
+2026-12-26T20:27:50.4234468Z | order_processing | Awaited | 
+2026-12-26T20:27:50.4367522Z | process_payment | Started | 
+2026-12-26T20:27:50.6121048Z | process_payment | Completed | 
+2026-12-26T20:27:50.6383528Z | finalize_order | Scheduled | order_processing
+2026-12-26T20:27:50.6388613Z | order_processing | Awaited | 
+2026-12-26T20:27:50.6525865Z | finalize_order | Started | 
+2026-12-26T20:27:50.819844Z | finalize_order | Failed | System.Exception
+2026-12-26T20:27:50.8839503Z | order_processing | Listening | CreateTimer:2026-12-26T20:27:52.8614300Z
+2026-12-26T20:27:50.8853505Z | order_processing | Awaited | 
+2026-12-26T20:27:51.9823193Z | order_processing | TimerExpired | 
+2026-12-26T20:27:51.9828091Z | finalize_order | Scheduled | order_processing
+2026-12-26T20:27:51.9835157Z | order_processing | Awaited | 
+2026-12-26T20:27:52.0022286Z | finalize_order | Started | 
+2026-12-26T20:27:52.1567336Z | finalize_order | Failed | System.Exception
+2026-12-26T20:27:52.1906173Z | order_processing | Listening | CreateTimer:2026-12-26T20:27:56.1809310Z
+2026-12-26T20:27:52.1910753Z | order_processing | Awaited | 
+2026-12-26T20:27:56.1014776Z | order_processing | TimerExpired | 
+2026-12-26T20:27:56.1018767Z | finalize_order | Scheduled | order_processing
+2026-12-26T20:27:56.1029029Z | order_processing | Awaited | 
+2026-12-26T20:27:56.1171013Z | finalize_order | Started | 
+2026-12-26T20:27:56.2870221Z | finalize_order | Failed | System.Exception
+2026-12-26T20:27:56.4766738Z | order_processing | Listening | CreateTimer:2026-12-26T20:28:04.4650650Z
+2026-12-26T20:27:56.4773255Z | order_processing | Awaited | 
+2026-12-26T20:28:03.5421463Z | order_processing | TimerExpired | 
+2026-12-26T20:28:03.5423249Z | finalize_order | Scheduled | order_processing
+2026-12-26T20:28:03.5429078Z | order_processing | Awaited | 
+2026-12-26T20:28:03.557198Z | finalize_order | Started | 
+2026-12-26T20:28:03.7022171Z | finalize_order | Failed | System.Exception
+2026-12-26T20:28:03.780188Z | compensate_order | Scheduled | order_processing
+2026-12-26T20:28:03.7807169Z | order_processing | Awaited | 
+2026-12-26T20:28:03.7961292Z | compensate_order | Started | 
+2026-12-26T20:28:03.9705685Z | compensate_order | Completed | 
+2026-12-26T20:28:04.0066625Z | reject_order | Scheduled | order_processing
+2026-12-26T20:28:04.0176679Z | order_processing | Awaited | 
+2026-12-26T20:28:04.0320971Z | reject_order | Started | 
+2026-12-26T20:28:04.2467207Z | reject_order | Completed | 
+2026-12-26T20:28:04.28996Z | order_processing | Failed | DurableTask.Core.Exceptions.OrchestrationFailureException

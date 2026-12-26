@@ -6,7 +6,7 @@ An order is submitted by uploading a JSON file. The upload starts a workflow tha
 
 The assignment names AWS services. This project uses their Azure equivalents, with the instructor's permission.
 
-> **Status:** the code is complete and its tests pass locally. It is deployed to Azure, where testing has started; see the [test results](docs/test-results.md).
+> **Status:** deployed to Azure, where all 11 required and 4 extra tests passed on 2026-12-26. See the [test results](docs/test-results.md).
 
 **Contents:** [Architecture](#architecture) | [Workflows](#workflows) | [Database](#database) | [Business assumptions and design decisions](#business-assumptions-and-design-decisions) | [Deployment](#deployment-and-configuration) | [Testing](#testing) | [Monitoring](#monitoring) | [Architecture and scalability questions](#architecture-and-scalability-questions) | [Known limitations](#known-limitations)
 
@@ -326,9 +326,9 @@ An optional `simulation` object in an order file forces payment, notification or
 
 ## Monitoring
 
-Every workflow run has an instance ID, which is stored on the order. Application Insights shows the history of that instance: each step, each retry and the final state. Failed activities are also logged with their name and order ID. The queries are in the [checklist](docs/azure-checklist.md#12-monitoring-and-finding-a-failure-brief-section-56).
+Every workflow run has an instance ID, which is stored on the order. Application Insights shows the history of that instance: each step, each retry and the final state. Failed activities are also logged with their name and order ID. For example, the [history of test X3](docs/evidence/x3-history.txt) shows `finalize_order` failing four times, `compensate_order` running, and the instance ending as Failed. The queries are in the [checklist](docs/azure-checklist.md#12-monitoring-and-finding-a-failure-brief-section-56).
 
-A rejected order is a normal result and ends as Completed. Only technical problems end as Failed, so a failed instance always needs attention.
+A rejected order is a normal result and ends as Completed. Only technical problems end as Failed, so a failed instance always needs attention. An alert rule, created by hand and not part of the Bicep template, sends an email when that happens ([setup](docs/azure-checklist.md#12-monitoring-and-finding-a-failure-brief-section-56)).
 
 ## Architecture and scalability questions
 
@@ -337,7 +337,7 @@ A rejected order is a normal result and ends as Completed. Only technical proble
 *Standard or Express is a choice within AWS Step Functions. On Azure the matching decision was Durable Functions, whose behaviour is closest to Standard.*
 
 - **Reliability:** the workflow handles payments, so it must survive restarts and must not lose its place. Durable Functions saves each step. An activity can still run twice, as with any system that retries, so every activity that writes data is safe to repeat.
-- **Duration:** a normal order should take seconds, but a payment retry adds up to 14 seconds of waiting and a sleeping database up to a minute. Waiting between retries uses no computing time.
+- **Duration:** a normal order takes seconds, but retries make some much longer. On Azure, the workflow took 3 seconds for a normal order on its own (T1), 9 seconds for one that ran alongside four others (X1), 10 seconds with two payment retries and 23 seconds when all payment retries were used up (T6). A sleeping database took about 85 seconds to answer (X4), and the workflow waited for it instead of failing. Waiting between retries uses no computing time.
 - **Volume and cost:** an order with two products needs 10 activity runs. At 100,000 orders that is one million activity runs, plus the workflow's own runs and the storage operations that save its history. An Express-style workflow without saved history would be cheaper, but it would be harder to show which step failed, and a crash between payment and confirmation would be harder to repair.
 
 ### 2. Database selection
@@ -354,7 +354,7 @@ To grow, the database gets more vCores first, and the instance limit is raised t
 
 ### 3. Parallel processing
 
-**In parallel:** `check_customer` and one `check_product` per item. They only read, and none needs another's result. The parallel checks take about as long as the slowest one, not the sum.
+**In parallel:** `check_customer` and one `check_product` per item. They only read, and none needs another's result. The parallel checks take about as long as the slowest one, not the sum: in [test T1](docs/evidence/t1-history.txt) the three checks finished together in 0.23 seconds, while their separate times add up to 0.64.
 
 **In sequence**, because each step needs the one before it:
 
@@ -380,7 +380,7 @@ Separate orders are independent and run at the same time.
 
 **How a queue helps:** the assignment asks how Amazon SQS could improve the design. This system already has the equivalent, a storage queue between Event Grid and the workflow. Uploads are accepted at full speed, and waiting events stay in the queue. An event that fails five times moves to a separate poison queue instead of being lost.
 
-**What is still missing:** `start_order` only starts workflows, so it empties the queue quickly and the backlog moves into Durable Functions. A real promotion would need a limit on how many workflows run at once, a larger database, more instances and partitions, and a load test. No load test has been done.
+**What is still missing:** `start_order` only starts workflows, so it empties the queue quickly and the backlog moves into Durable Functions. A real promotion would need a limit on how many workflows run at once, a larger database, more instances and partitions, and a load test. No load test has been done: the Azure tests ran at most five orders at a time. They also showed a delay before the workflow. In T1 the order was confirmed 25 seconds after the upload, although the workflow itself took 3.
 
 ### 5. Data consistency and reliability
 
@@ -391,21 +391,27 @@ UPDATE Products SET availableQuantity = availableQuantity - ?, reservedQuantity 
 WHERE productId = ? AND availableQuantity >= ?
 ```
 
-The database lets one update finish before the other starts. The second finds too little stock, its whole transaction is undone, and the order is rejected before payment. Test X1 covers this.
+The database lets one update finish before the other starts. The second finds too little stock, its whole transaction is undone, and the order is rejected before payment.
 
-**Payment succeeds, a later step fails.** `finalize_order` is retried first. If it still fails, `compensate_order` refunds the payment and releases the stock in one transaction, and the order is saved as `FAILED`. If the order had in fact been confirmed and only the reply was lost, `compensate_order` sees that and changes nothing. Test X3 covers this.
+In test X1 both orders passed `check_product`. One was then confirmed; the other was refused by `reserve_inventory` and never charged, and the stock ended at 0. The two reservations ran 0.2 seconds apart, so the test shows the second check working, but not two updates waiting for the same row.
 
-**The same order twice.** The order ID is a primary key, so only one workflow can register it. The payment table also allows one payment per order. Test T8 covers this.
+**Payment succeeds, a later step fails.** `finalize_order` is retried first. If it still fails, `compensate_order` refunds the payment and releases the stock in one transaction, and the order is saved as `FAILED`. If the order had in fact been confirmed and only the reply was lost, `compensate_order` sees that and changes nothing.
+
+In test X3 `finalize_order` failed four times. The payment was refunded 15 seconds after it was taken, the stock was released, and the order was saved as `FAILED`.
+
+**The same order twice.** The order ID is a primary key, so only one workflow can register it. The payment table also allows one payment per order. In test T8 the second upload started its own workflow, which stopped after `register_order`: there was still one payment, and the stock did not change.
 
 ## Known limitations
 
 - **Simulated services:** payments, refunds and notifications are simulated.
-- **Not yet proven on Azure:** the local tests use SQLite, so locking and deadlocks in Azure SQL are not covered until the Azure tests have run.
+- **Not proven under load:** the Azure tests did not make two transactions compete for the same row at the same instant, and the local tests use SQLite. Locking and deadlocks in Azure SQL are therefore not covered.
 - **Small by design:** the instance limit and database size suit a demonstration, not 100,000 orders an hour.
-- **Slow first order:** an unused database pauses and can take about a minute to wake.
+- **Slow first order:** an unused database pauses, and took about 85 seconds to wake in test X4.
 - **Manual work after a failed compensation:** the order is marked `COMPENSATION_FAILED`, and someone must refund the payment and release the stock.
 - **Stopped workflows:** stopping a workflow by hand can leave stock reserved.
 - **No automatic alert** for events in the dead-letter container or poison queue.
+- **Poison queue not tested on Azure:** no message has failed five times there, so the move to `order-events-poison` is unproven. [Details](docs/azure-plan.md#risks).
+- **Event Grid has more access than it needs:** its roles cover the whole data storage account, because the event subscription could not be created with narrower ones. [Details](docs/azure-plan.md#risks).
 - **Late timer:** if the report starts late, its 24-hour period moves with it.
 
 Each design decision above also lists its own limitation.
