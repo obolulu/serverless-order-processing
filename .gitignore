@@ -1,0 +1,11 @@
+.venv
+__pycache__
+.pytest_cache
+.aws-sam
+.env
+*.pem
+samconfig.toml
+~$*
+local.settings.json
+# The course handout belongs to the instructor, so it is not published.
+*.docx

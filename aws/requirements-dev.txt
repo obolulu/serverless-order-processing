@@ -1,0 +1,7 @@
+boto3
+cfn-lint
+jsonata-python
+# Pinned: tests/asl_runner.py replaces some of moto's internal functions.
+moto[dynamodb,s3,stepfunctions]==5.2.7
+pytest
+pytest-xdist

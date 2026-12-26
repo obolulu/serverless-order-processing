@@ -1,0 +1,6 @@
+[
+  {"productId": "P100", "name": "Wireless Mouse", "unitPrice": "25.00", "availableQuantity": 100, "reservedQuantity": 0},
+  {"productId": "P200", "name": "Mechanical Keyboard", "unitPrice": "89.90", "availableQuantity": 50, "reservedQuantity": 0},
+  {"productId": "P300", "name": "27-inch Monitor", "unitPrice": "320.00", "availableQuantity": 20, "reservedQuantity": 0},
+  {"productId": "P400", "name": "Limited Edition Headset", "unitPrice": "150.00", "availableQuantity": 1, "reservedQuantity": 0}
+]

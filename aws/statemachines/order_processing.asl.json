@@ -1,0 +1,555 @@
+{
+  "Comment": "Process one uploaded order file: validate, check, reserve stock, take payment, confirm and notify. Errors are compensated.",
+  "QueryLanguage": "JSONata",
+  "StartAt": "SetDefaults",
+  "States": {
+    "SetDefaults": {
+      "Type": "Pass",
+      "Comment": "Gives every variable a value, so the error states can read them however early an error happens.",
+      "Assign": {
+        "orderId": null,
+        "customerId": null,
+        "order": null,
+        "totals": null,
+        "detail": null,
+        "outcome": "FAILED",
+        "reason": "TECHNICAL_ERROR"
+      },
+      "Next": "ValidateOrder"
+    },
+
+    "ValidateOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${ValidateOrderFunctionArn}",
+        "Payload": {
+          "bucket": "{% $states.input.detail.bucket.name %}",
+          "key": "{% $states.input.detail.object.key %}"
+        }
+      },
+      "Assign": {
+        "orderId": "{% $states.result.Payload.orderId %}",
+        "customerId": "{% $states.result.Payload.customerId %}",
+        "order": "{% $states.result.Payload.order %}"
+      },
+      "Output": "{% $states.result.Payload %}",
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'ValidateOrder failed with ' & $states.errorOutput.Error %}"},
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "IsOrderValid"
+    },
+
+    "IsOrderValid": {
+      "Type": "Choice",
+      "Choices": [
+        {"Condition": "{% $states.input.valid %}", "Next": "RegisterOrder"}
+      ],
+      "Default": "RecordInvalidOrder"
+    },
+
+    "RecordInvalidOrder": {
+      "Type": "Task",
+      "Comment": "Saved under a generated key, so the order ID stays free for a corrected file.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${RejectOrderFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "customerId": "{% $customerId %}",
+          "executionName": "{% $states.context.Execution.Name %}",
+          "status": "REJECTED",
+          "reason": "INVALID_ORDER",
+          "detail": "{% $join($states.input.errors, '; ') %}",
+          "totals": null
+        }
+      },
+      "Assign": {
+        "outcome": "REJECTED",
+        "reason": "INVALID_ORDER"
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'RecordInvalidOrder failed with ' & $states.errorOutput.Error %}"},
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "OrderRejected"
+    },
+
+    "RegisterOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${RegisterOrderFunctionArn}",
+        "Payload": {
+          "order": "{% $order %}",
+          "executionName": "{% $states.context.Execution.Name %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'RegisterOrder failed with ' & $states.errorOutput.Error %}"},
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "IsDuplicate"
+    },
+
+    "IsDuplicate": {
+      "Type": "Choice",
+      "Choices": [
+        {"Condition": "{% $states.input.duplicate %}", "Next": "DuplicateIgnored"}
+      ],
+      "Default": "CheckCustomerAndProducts"
+    },
+
+    "CheckCustomerAndProducts": {
+      "Type": "Parallel",
+      "Comment": "No Retry here, as it would repeat the checks that already worked. A Catch inside a branch cannot leave the branch, so this one handles the errors of both.",
+      "Branches": [
+        {
+          "StartAt": "CheckCustomer",
+          "States": {
+            "CheckCustomer": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Arguments": {
+                "FunctionName": "${CheckCustomerFunctionArn}",
+                "Payload": {
+                  "customerId": "{% $customerId %}"
+                }
+              },
+              "Output": "{% $states.result.Payload %}",
+              "TimeoutSeconds": 30,
+              "Retry": [
+                {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+                {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "CheckEachProduct",
+          "States": {
+            "CheckEachProduct": {
+              "Type": "Map",
+              "Comment": "MaxConcurrency 5: a new account has a low Lambda limit, and one large order must not use it up.",
+              "Items": "{% $order.items %}",
+              "MaxConcurrency": 5,
+              "ItemProcessor": {
+                "ProcessorConfig": {"Mode": "INLINE"},
+                "StartAt": "CheckProduct",
+                "States": {
+                  "CheckProduct": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Arguments": {
+                      "FunctionName": "${CheckProductFunctionArn}",
+                      "Payload": {
+                        "productId": "{% $states.input.productId %}",
+                        "quantity": "{% $states.input.quantity %}"
+                      }
+                    },
+                    "Output": "{% $states.result.Payload %}",
+                    "TimeoutSeconds": 30,
+                    "Retry": [
+                      {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+                      {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+                    ],
+                    "End": true
+                  }
+                }
+              },
+              "End": true
+            }
+          }
+        }
+      ],
+      "Assign": {
+        "customer": "{% $states.result[0] %}",
+        "products": "{% $states.result[1] %}"
+      },
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'CheckCustomerAndProducts failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        }
+      ],
+      "Next": "IsOrderAllowed"
+    },
+
+    "IsOrderAllowed": {
+      "Type": "Choice",
+      "Comment": "The customer must be eligible and every product available. The reason is the customer's, or that of the first unavailable product.",
+      "Choices": [
+        {
+          "Condition": "{% $not($customer.eligible) %}",
+          "Assign": {"outcome": "REJECTED", "reason": "{% $customer.reason %}"},
+          "Next": "RejectOrder"
+        },
+        {
+          "Condition": "{% $count($products[available = false]) > 0 %}",
+          "Assign": {"outcome": "REJECTED", "reason": "{% $products[available = false][0].reason %}"},
+          "Next": "RejectOrder"
+        }
+      ],
+      "Default": "CalculateTotal"
+    },
+
+    "CalculateTotal": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${CalculateTotalFunctionArn}",
+        "Payload": {
+          "items": "{% $products %}",
+          "deliveryType": "{% $order.deliveryType %}"
+        }
+      },
+      "Assign": {
+        "pricedItems": "{% $states.result.Payload.items %}",
+        "totals": "{% $states.result.Payload.totals %}"
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'CalculateTotal failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        }
+      ],
+      "Next": "ReserveInventory"
+    },
+
+    "ReserveInventory": {
+      "Type": "Task",
+      "Comment": "Holds the stock before payment, so a customer is only charged for stock that is held for them.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${ReserveInventoryFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "executionName": "{% $states.context.Execution.Name %}",
+          "items": "{% $pricedItems %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'ReserveInventory failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        }
+      ],
+      "Next": "IsStockReserved"
+    },
+
+    "IsStockReserved": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $not($states.input.reserved) %}",
+          "Assign": {"outcome": "REJECTED", "reason": "{% $states.input.reason %}"},
+          "Next": "RejectOrder"
+        }
+      ],
+      "Default": "ProcessPayment"
+    },
+
+    "ProcessPayment": {
+      "Type": "Task",
+      "Comment": "A declined payment is not retried. A temporary failure is retried after 2, 4 and 8 seconds. Every failure goes through CompensateOrder to release the stock.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${ProcessPaymentFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "amount": "{% $totals.totalAmount %}",
+          "paymentMethod": "{% $order.paymentMethod %}",
+          "retryCount": "{% $states.context.State.RetryCount %}",
+          "simulation": "{% $order.simulation %}"
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["PermanentPaymentError", "OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["TemporaryPaymentError"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["PermanentPaymentError"],
+          "Assign": {"outcome": "REJECTED", "reason": "PAYMENT_DECLINED", "detail": "{% 'ProcessPayment failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        },
+        {
+          "ErrorEquals": ["TemporaryPaymentError"],
+          "Assign": {"outcome": "REJECTED", "reason": "PAYMENT_UNAVAILABLE", "detail": "{% 'ProcessPayment failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        },
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'ProcessPayment failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        }
+      ],
+      "Next": "FinalizeOrder"
+    },
+
+    "FinalizeOrder": {
+      "Type": "Task",
+      "Comment": "The only step that saves CONFIRMED, and only if the payment succeeded.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${FinalizeOrderFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "executionName": "{% $states.context.Execution.Name %}",
+          "items": "{% $pricedItems %}",
+          "totals": "{% $totals %}",
+          "simulation": "{% $order.simulation %}"
+        }
+      },
+      "Assign": {
+        "outcome": "CONFIRMED"
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'FinalizeOrder failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        }
+      ],
+      "Next": "SendNotification"
+    },
+
+    "CompensateOrder": {
+      "Type": "Task",
+      "Comment": "Refunds and releases stock, and changes nothing if the order is already confirmed. If it keeps failing, the order needs manual action.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${CompensateOrderFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "executionName": "{% $states.context.Execution.Name %}",
+          "items": "{% $order.items %}"
+        }
+      },
+      "Output": "{% $states.result.Payload %}",
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "COMPENSATION_FAILED", "detail": "{% $detail & '; CompensateOrder failed with ' & $states.errorOutput.Error %}"},
+          "Next": "RecordFailure"
+        }
+      ],
+      "Next": "AfterCompensation"
+    },
+
+    "AfterCompensation": {
+      "Type": "Choice",
+      "Comment": "An order that was confirmed (only the reply was lost) continues as confirmed. A rejected payment is saved as REJECTED, anything else as FAILED.",
+      "Choices": [
+        {
+          "Condition": "{% $states.input.orderConfirmed %}",
+          "Assign": {"outcome": "CONFIRMED"},
+          "Next": "SendNotification"
+        },
+        {"Condition": "{% $outcome = 'REJECTED' %}", "Next": "RejectOrder"}
+      ],
+      "Default": "RecordFailure"
+    },
+
+    "RejectOrder": {
+      "Type": "Task",
+      "Comment": "Its Catch cannot loop: it sets outcome to FAILED, so AfterCompensation goes to RecordFailure and not back here.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${RejectOrderFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "customerId": "{% $customerId %}",
+          "executionName": "{% $states.context.Execution.Name %}",
+          "status": "REJECTED",
+          "reason": "{% $reason %}",
+          "detail": null,
+          "totals": "{% $totals %}"
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"outcome": "FAILED", "reason": "TECHNICAL_ERROR", "detail": "{% 'RejectOrder failed with ' & $states.errorOutput.Error %}"},
+          "Next": "CompensateOrder"
+        }
+      ],
+      "Next": "SendNotification"
+    },
+
+    "RecordFailure": {
+      "Type": "Task",
+      "Comment": "Saves FAILED using the RejectOrder function, which never changes a confirmed order. The execution ends as failed even if saving does not work.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${RejectOrderFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "customerId": "{% $customerId %}",
+          "executionName": "{% $states.context.Execution.Name %}",
+          "status": "FAILED",
+          "reason": "{% $reason %}",
+          "detail": "{% $detail %}",
+          "totals": "{% $totals %}"
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {"detail": "{% $detail & '; RecordFailure failed with ' & $states.errorOutput.Error %}"},
+          "Next": "OrderFailed"
+        }
+      ],
+      "Next": "OrderFailed"
+    },
+
+    "SendNotification": {
+      "Type": "Task",
+      "Comment": "The order result is already saved, so an error here must not change it: no Assign, and no compensation.",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${SendNotificationFunctionArn}",
+        "Payload": {
+          "orderId": "{% $orderId %}",
+          "customerId": "{% $customerId %}",
+          "status": "{% $outcome %}",
+          "simulation": "{% $order.simulation %}"
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["OrderStateError"], "MaxAttempts": 0},
+        {"ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"], "IntervalSeconds": 1, "BackoffRate": 2, "MaxAttempts": 6, "MaxDelaySeconds": 10, "JitterStrategy": "FULL"},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 2, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {"ErrorEquals": ["States.ALL"], "Next": "MarkNotificationFailed"}
+      ],
+      "Next": "WasOrderConfirmed"
+    },
+
+    "MarkNotificationFailed": {
+      "Type": "Task",
+      "Comment": "Step Functions writes to DynamoDB itself. The condition keeps SENT when the message was sent and only the reply was lost.",
+      "Resource": "arn:aws:states:::dynamodb:updateItem",
+      "Arguments": {
+        "TableName": "${OrdersTableName}",
+        "Key": {"orderId": {"S": "{% $orderId %}"}},
+        "UpdateExpression": "SET notificationStatus = :failed",
+        "ConditionExpression": "attribute_exists(orderId) AND (attribute_not_exists(notificationStatus) OR notificationStatus <> :sent)",
+        "ExpressionAttributeValues": {
+          ":failed": {"S": "FAILED"},
+          ":sent": {"S": "SENT"}
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Retry": [
+        {"ErrorEquals": ["DynamoDB.ConditionalCheckFailedException"], "MaxAttempts": 0},
+        {"ErrorEquals": ["States.ALL"], "IntervalSeconds": 2, "BackoffRate": 2, "MaxAttempts": 3, "JitterStrategy": "FULL"}
+      ],
+      "Catch": [
+        {"ErrorEquals": ["States.ALL"], "Next": "WasOrderConfirmed"}
+      ],
+      "Next": "WasOrderConfirmed"
+    },
+
+    "WasOrderConfirmed": {
+      "Type": "Choice",
+      "Choices": [
+        {"Condition": "{% $outcome = 'CONFIRMED' %}", "Next": "OrderConfirmed"}
+      ],
+      "Default": "OrderRejected"
+    },
+
+    "OrderConfirmed": {
+      "Type": "Succeed",
+      "Output": {"orderId": "{% $orderId %}", "status": "CONFIRMED", "totals": "{% $totals %}"}
+    },
+
+    "OrderRejected": {
+      "Type": "Succeed",
+      "Comment": "A rejection is a handled business result, so the execution succeeds.",
+      "Output": {"orderId": "{% $orderId %}", "status": "REJECTED", "reason": "{% $reason %}"}
+    },
+
+    "DuplicateIgnored": {
+      "Type": "Succeed",
+      "Output": {"orderId": "{% $orderId %}", "status": "DUPLICATE"}
+    },
+
+    "OrderFailed": {
+      "Type": "Fail",
+      "Error": "{% $reason %}",
+      "Cause": "{% $detail %}"
+    }
+  }
+}

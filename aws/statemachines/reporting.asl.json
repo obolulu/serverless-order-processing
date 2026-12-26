@@ -1,0 +1,147 @@
+{
+  "Comment": "Count the orders of the last 24 hours and save the report to S3",
+  "QueryLanguage": "JSONata",
+  "StartAt": "AggregateOrders",
+  "States": {
+    "AggregateOrders": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${AggregateOrdersFunctionArn}",
+        "Payload": {
+          "scheduledTime": "{% $states.input.scheduledTime %}"
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Assign": {
+        "summary": "{% $states.result.Payload %}"
+      },
+      "Output": "{% $states.result.Payload %}",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"],
+          "IntervalSeconds": 1,
+          "BackoffRate": 2,
+          "MaxAttempts": 6,
+          "MaxDelaySeconds": 10,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 3,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {
+            "detail": "{% 'AggregateOrders failed with ' & $states.errorOutput.Error %}"
+          },
+          "Next": "ReportFailed"
+        }
+      ],
+      "Next": "AnyOrders"
+    },
+    "AnyOrders": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Condition": "{% $summary.totalProcessed + $summary.technicalFailures > 0 %}",
+          "Next": "WriteReport"
+        }
+      ],
+      "Default": "WriteEmptyReport"
+    },
+    "WriteReport": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${WriteReportFunctionArn}",
+        "Payload": {
+          "summary": "{% $summary %}",
+          "note": null
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Output": "{% $states.result.Payload %}",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"],
+          "IntervalSeconds": 1,
+          "BackoffRate": 2,
+          "MaxAttempts": 6,
+          "MaxDelaySeconds": 10,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 3,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {
+            "detail": "{% 'WriteReport failed with ' & $states.errorOutput.Error %}"
+          },
+          "Next": "ReportFailed"
+        }
+      ],
+      "Next": "ReportSaved"
+    },
+    "WriteEmptyReport": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Arguments": {
+        "FunctionName": "${WriteReportFunctionArn}",
+        "Payload": {
+          "summary": "{% $summary %}",
+          "note": "No orders were processed in this period."
+        }
+      },
+      "TimeoutSeconds": 30,
+      "Output": "{% $states.result.Payload %}",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.TooManyRequestsException", "TransactionCanceledException"],
+          "IntervalSeconds": 1,
+          "BackoffRate": 2,
+          "MaxAttempts": 6,
+          "MaxDelaySeconds": 10,
+          "JitterStrategy": "FULL"
+        },
+        {
+          "ErrorEquals": ["States.ALL"],
+          "IntervalSeconds": 2,
+          "BackoffRate": 2,
+          "MaxAttempts": 3,
+          "JitterStrategy": "FULL"
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Assign": {
+            "detail": "{% 'WriteEmptyReport failed with ' & $states.errorOutput.Error %}"
+          },
+          "Next": "ReportFailed"
+        }
+      ],
+      "Next": "ReportSaved"
+    },
+    "ReportSaved": {
+      "Type": "Succeed"
+    },
+    "ReportFailed": {
+      "Type": "Fail",
+      "Error": "REPORT_FAILED",
+      "Cause": "{% $detail %}"
+    }
+  }
+}

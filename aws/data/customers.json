@@ -1,0 +1,5 @@
+[
+  {"customerId": "CUST-101", "name": "Ayse Yilmaz", "eligibilityStatus": "ELIGIBLE"},
+  {"customerId": "CUST-102", "name": "Mehmet Demir", "eligibilityStatus": "ELIGIBLE"},
+  {"customerId": "CUST-103", "name": "Deniz Kaya", "eligibilityStatus": "BLOCKED"}
+]
