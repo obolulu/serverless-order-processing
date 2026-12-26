@@ -1,0 +1,11 @@
+timestamp | step | state | reason
+2026-12-26T19:38:07.003Z | order_processing | Started | 
+2026-12-26T19:38:07.007Z | validate_order | Scheduled | order_processing
+2026-12-26T19:38:07.007Z | order_processing | Awaited | 
+2026-12-26T19:38:07.042Z | validate_order | Started | 
+2026-12-26T19:38:07.104Z | validate_order | Completed | 
+2026-12-26T19:38:07.236Z | reject_order | Scheduled | order_processing
+2026-12-26T19:38:07.237Z | order_processing | Awaited | 
+2026-12-26T19:38:07.301Z | reject_order | Started | 
+2026-12-26T19:38:08.403Z | reject_order | Completed | 
+2026-12-26T19:38:08.597Z | order_processing | Completed | 

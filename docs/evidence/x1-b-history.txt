@@ -1,0 +1,35 @@
+timestamp | step | state | reason
+2026-12-26T19:38:32.240Z | order_processing | Started | 
+2026-12-26T19:38:32.299Z | validate_order | Scheduled | order_processing
+2026-12-26T19:38:32.299Z | order_processing | Awaited | 
+2026-12-26T19:38:32.343Z | validate_order | Started | 
+2026-12-26T19:38:32.448Z | validate_order | Completed | 
+2026-12-26T19:38:32.613Z | register_order | Scheduled | order_processing
+2026-12-26T19:38:32.614Z | order_processing | Awaited | 
+2026-12-26T19:38:32.805Z | register_order | Started | 
+2026-12-26T19:38:34.627Z | register_order | Completed | 
+2026-12-26T19:38:34.806Z | check_customer | Scheduled | order_processing
+2026-12-26T19:38:34.807Z | check_product | Scheduled | order_processing
+2026-12-26T19:38:34.810Z | order_processing | Awaited | 
+2026-12-26T19:38:34.828Z | check_customer | Started | 
+2026-12-26T19:38:34.903Z | check_product | Started | 
+2026-12-26T19:38:36.004Z | check_product | Completed | 
+2026-12-26T19:38:36.107Z | order_processing | Awaited | 
+2026-12-26T19:38:36.402Z | check_customer | Completed | 
+2026-12-26T19:38:36.516Z | calculate_total | Scheduled | order_processing
+2026-12-26T19:38:36.517Z | order_processing | Awaited | 
+2026-12-26T19:38:36.602Z | calculate_total | Started | 
+2026-12-26T19:38:36.608Z | calculate_total | Completed | 
+2026-12-26T19:38:36.725Z | reserve_inventory | Scheduled | order_processing
+2026-12-26T19:38:36.726Z | order_processing | Awaited | 
+2026-12-26T19:38:36.737Z | reserve_inventory | Started | 
+2026-12-26T19:38:37.617Z | reserve_inventory | Completed | 
+2026-12-26T19:38:37.721Z | reject_order | Scheduled | order_processing
+2026-12-26T19:38:37.734Z | order_processing | Awaited | 
+2026-12-26T19:38:37.809Z | reject_order | Started | 
+2026-12-26T19:38:38.824Z | reject_order | Completed | 
+2026-12-26T19:38:39.000Z | send_notification | Scheduled | order_processing
+2026-12-26T19:38:39.000Z | order_processing | Awaited | 
+2026-12-26T19:38:39.025Z | send_notification | Started | 
+2026-12-26T19:38:40.617Z | send_notification | Completed | 
+2026-12-26T19:38:40.915Z | order_processing | Completed | 

@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-12-26T19:45:15Z",
+  "periodStart": "2026-12-25T19:45:00Z",
+  "periodEnd": "2026-12-26T19:45:00Z",
+  "totalProcessed": 12,
+  "successful": 5,
+  "rejected": 7,
+  "technicalFailures": 1,
+  "totalRevenue": "1049.31",
+  "note": null
+}

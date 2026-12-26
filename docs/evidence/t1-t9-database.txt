@@ -1,0 +1,22 @@
+19:35:30
+-- T9 before | SELECT productId, availableQuantity, reservedQuantity FROM Products ORDER BY productId
+   productId=P100, availableQuantity=100, reservedQuantity=0
+   productId=P200, availableQuantity=50, reservedQuantity=0
+   productId=P300, availableQuantity=20, reservedQuantity=0
+   productId=P400, availableQuantity=1, reservedQuantity=0
+19:35:32 upload exit 0 Uploaded samples\t1-valid.json to orderlabdatavubwwl7ktgce/orders/incoming/t1-valid-20261226T193531Z.json 
+19:35:57 +25s status CONFIRMED
+-- T1 order | SELECT * FROM Orders WHERE orderId = 'ORD-1001'
+   orderId=ORD-1001, customerId=CUST-101, status=CONFIRMED, reason=None, reasonDetail=None, subtotal=139.90, discount=0.00, deliveryCharge=15.00, totalAmount=154.90, paymentMethod=CREDIT_CARD, deliveryType=EXPRESS, receivedAt=2026-12-26 19:35:55, processedAt=2026-12-26 19:35:56, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=ae076bd2-201e-00fb-3070-957e77062bba_a38b3f43-e43b-56ce-ac62-44cc5352f414, submittedOrderId=None
+-- T1 items | SELECT * FROM OrderItems WHERE orderId = 'ORD-1001'
+   orderId=ORD-1001, productId=P100, quantity=2, unitPrice=25.00, lineTotal=50.00
+   orderId=ORD-1001, productId=P200, quantity=1, unitPrice=89.90, lineTotal=89.90
+-- T1 payments | SELECT * FROM Payments WHERE orderId = 'ORD-1001'
+   orderId=ORD-1001, status=SUCCEEDED, amount=154.90, paymentMethod=CREDIT_CARD, transactionId=TXN-e99c584f-6ffc-450f-a820-fbaa95ff2329, createdAt=2026-12-26 19:35:56, refundedAt=None
+-- T9 after | SELECT productId, availableQuantity, reservedQuantity FROM Products ORDER BY productId
+   productId=P100, availableQuantity=98, reservedQuantity=0
+   productId=P200, availableQuantity=49, reservedQuantity=0
+   productId=P300, availableQuantity=20, reservedQuantity=0
+   productId=P400, availableQuantity=1, reservedQuantity=0
+-- all orders | SELECT orderId, status FROM Orders
+   orderId=ORD-1001, status=CONFIRMED

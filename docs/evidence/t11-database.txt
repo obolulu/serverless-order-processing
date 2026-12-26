@@ -1,0 +1,11 @@
+Settings while the timer was on: [ { "name": "REPORT_SCHEDULE", "value": "0 */5 * * * *" }, { "name": "REPORT_ENABLED", "value": "true" }]
+SELECT status, COUNT(*) AS orders, SUM(totalAmount) AS amount FROM Orders WHERE processedAt >= ? AND processedAt < ? GROUP BY status ORDER BY status | 2026-12-25 19:45:00 2026-12-26 19:45:00
+   CONFIRMED 5 1049.31
+   FAILED 1 25.00
+   REJECTED 7 200.00
+   successful: report 5, database 5, match
+   rejected: report 7, database 7, match
+   technicalFailures: report 1, database 1, match
+   totalProcessed: report 12, database 12, match
+   totalRevenue: report 1049.31, database 1049.31, match
+   orders outside the period: 0

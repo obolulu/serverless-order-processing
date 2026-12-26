@@ -2,7 +2,7 @@
 
 Serverless order processing on Azure: blob upload -> Event Grid -> storage queue -> Durable Functions -> activities -> Azure SQL, plus a scheduled report.
 
-Stack: Python 3.12, Azure Functions (Flex Consumption), Durable Functions, Azure SQL, Bicep. Region: not chosen yet.
+Stack: Python 3.12, Azure Functions (Flex Consumption), Durable Functions, Azure SQL, Bicep. Region: France Central (`francecentral`).
 
 The brief asks for AWS. The student reported on 2026-12-25 that Azure is allowed. The finished AWS version is in `aws/`: use it as a reference and do not change it.
 

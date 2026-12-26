@@ -6,7 +6,7 @@ An order is submitted by uploading a JSON file. The upload starts a workflow tha
 
 The assignment names AWS services. This project uses their Azure equivalents, with the instructor's permission.
 
-> **Status:** the code is complete and its tests pass locally. It has not been deployed to Azure yet, so the [test results](docs/test-results.md) are still open.
+> **Status:** the code is complete and its tests pass locally. It is deployed to Azure, where testing has started; see the [test results](docs/test-results.md).
 
 **Contents:** [Architecture](#architecture) | [Workflows](#workflows) | [Database](#database) | [Business assumptions and design decisions](#business-assumptions-and-design-decisions) | [Deployment](#deployment-and-configuration) | [Testing](#testing) | [Monitoring](#monitoring) | [Architecture and scalability questions](#architecture-and-scalability-questions) | [Known limitations](#known-limitations)
 

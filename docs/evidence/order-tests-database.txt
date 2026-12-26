@@ -1,0 +1,96 @@
+==== Group A: T8, T2, T3, T4 (none may change stock)
+19:37:56 upload exit 0 Uploaded samples\t8-duplicate.json to orderlabdatavubwwl7ktgce/orders/incoming/t8-duplicate-20261226T193754Z.json; Uploaded samples\t2-missing-field.json to orderlabdatavubwwl7ktgce/orders/incoming/t2-missing-field-20261226T193756Z.json; Uploaded samples\t2-malformed.json to orderlabdatavubwwl7ktgce/orders/incoming/t2-malformed-20261226T193756Z.json; Uploaded samples\t3-insufficient-stock.json to orderlabdatavubwwl7ktgce/orders/incoming/t3-insufficient-stock-20261226T193756Z.json; Uploaded samples\t4-blocked-customer.json to orderlabdatavubwwl7ktgce/orders/incoming/t4-blocked-customer-20261226T193756Z.json 
+19:38:12 finished after 16s
+-- T8 | SELECT COUNT(*) AS payments FROM Payments WHERE orderId = 'ORD-1001'
+   payments=1
+-- T8 | SELECT orderId, status, totalAmount, processedAt, executionName FROM Orders WHERE orderId = 'ORD-1001'
+   orderId=ORD-1001, status=CONFIRMED, totalAmount=154.90, processedAt=2026-12-26 19:35:56, executionName=ae076bd2-201e-00fb-3070-957e77062bba_a38b3f43-e43b-56ce-ac62-44cc5352f414
+-- T2 | SELECT * FROM Orders WHERE orderId LIKE 'UNREGISTERED#%'
+   orderId=UNREGISTERED#95e9fe07-c01e-004a-6270-956062062eb3_b40868a8-1b1d-5f4d-a69b-43e67363a44d, customerId=CUST-101, status=REJECTED, reason=INVALID_ORDER, reasonDetail=paymentMethod must be one of CREDIT_CARD, DEBIT_CARD, BANK_TRANSFER, subtotal=None, discount=None, deliveryCharge=None, totalAmount=None, paymentMethod=None, deliveryType=None, receivedAt=None, processedAt=2026-12-26 19:38:07, inventoryStatus=NONE, notificationStatus=None, executionName=95e9fe07-c01e-004a-6270-956062062eb3_b40868a8-1b1d-5f4d-a69b-43e67363a44d, submittedOrderId=ORD-1002
+   orderId=UNREGISTERED#95e9fe41-c01e-004a-1b70-956062062fdd_c05e2dea-9c1d-58a1-b409-6f8f93e77a87, customerId=None, status=REJECTED, reason=INVALID_ORDER, reasonDetail=file is not valid UTF-8 JSON, subtotal=None, discount=None, deliveryCharge=None, totalAmount=None, paymentMethod=None, deliveryType=None, receivedAt=None, processedAt=2026-12-26 19:38:07, inventoryStatus=NONE, notificationStatus=None, executionName=95e9fe41-c01e-004a-1b70-956062062fdd_c05e2dea-9c1d-58a1-b409-6f8f93e77a87, submittedOrderId=None
+-- T3 | SELECT * FROM Orders WHERE orderId = 'ORD-1003'
+   orderId=ORD-1003, customerId=CUST-101, status=REJECTED, reason=INSUFFICIENT_STOCK, reasonDetail=None, subtotal=None, discount=None, deliveryCharge=None, totalAmount=None, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:08, processedAt=2026-12-26 19:38:09, inventoryStatus=NONE, notificationStatus=SENT, executionName=95e9fed0-c01e-004a-2070-956062063207_eaf787dd-efb4-5740-8eca-d1772610e818, submittedOrderId=None
+-- T4 | SELECT * FROM Orders WHERE orderId = 'ORD-1004'
+   orderId=ORD-1004, customerId=CUST-103, status=REJECTED, reason=CUSTOMER_BLOCKED, reasonDetail=None, subtotal=None, discount=None, deliveryCharge=None, totalAmount=None, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:08, processedAt=2026-12-26 19:38:09, inventoryStatus=NONE, notificationStatus=SENT, executionName=95e9ff47-c01e-004a-1270-956062063393_3d7ad3c0-f24f-5629-ac80-7135e5113ba4, submittedOrderId=None
+-- T2, T3, T4 payments | SELECT * FROM Payments WHERE orderId <> 'ORD-1001'
+-- stock | SELECT productId, availableQuantity, reservedQuantity FROM Products ORDER BY productId
+   productId=P100, availableQuantity=98, reservedQuantity=0
+   productId=P200, availableQuantity=49, reservedQuantity=0
+   productId=P300, availableQuantity=20, reservedQuantity=0
+   productId=P400, availableQuantity=1, reservedQuantity=0
+   stock as expected: True
+==== T10: change a price, then set it back
+-- T10 during | SELECT productId, unitPrice FROM Products WHERE productId = 'P100'
+   productId=P100, unitPrice=99.00
+-- T10 during | SELECT * FROM OrderItems WHERE orderId = 'ORD-1001'
+   orderId=ORD-1001, productId=P100, quantity=2, unitPrice=25.00, lineTotal=50.00
+   orderId=ORD-1001, productId=P200, quantity=1, unitPrice=89.90, lineTotal=89.90
+-- T10 during | SELECT orderId, subtotal, totalAmount FROM Orders WHERE orderId = 'ORD-1001'
+   orderId=ORD-1001, subtotal=139.90, totalAmount=154.90
+-- T10 price set back | SELECT productId, unitPrice FROM Products WHERE productId = 'P100'
+   productId=P100, unitPrice=25.00
+==== Group B: T7, T6 retries used up, X3 (P100 must come back), X1 (last P400)
+19:38:26 upload exit 0 Uploaded samples\x1-last-unit-a.json to orderlabdatavubwwl7ktgce/orders/incoming/x1-last-unit-a-20261226T193824Z.json; Uploaded samples\x1-last-unit-b.json to orderlabdatavubwwl7ktgce/orders/incoming/x1-last-unit-b-20261226T193825Z.json; Uploaded samples\t7-permanent-payment-failure.json to orderlabdatavubwwl7ktgce/orders/incoming/t7-permanent-payment-failure-20261226T193825Z.json; Uploaded samples\t6-retries-used-up.json to orderlabdatavubwwl7ktgce/orders/incoming/t6-retries-used-up-20261226T193825Z.json; Uploaded samples\x3-finalize-failure.json to orderlabdatavubwwl7ktgce/orders/incoming/x3-finalize-failure-20261226T193826Z.json 
+19:38:57 finished after 31s
+-- T7 | SELECT * FROM Orders WHERE orderId IN ('ORD-1007')
+   orderId=ORD-1007, customerId=CUST-101, status=REJECTED, reason=PAYMENT_DECLINED, reasonDetail=None, subtotal=25.00, discount=0.00, deliveryCharge=0.00, totalAmount=25.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:34, processedAt=2026-12-26 19:38:40, inventoryStatus=RELEASED, notificationStatus=SENT, executionName=4284fba8-901e-00a3-2770-95a628068824_faeed8fe-74c1-5080-ae12-a5cdea17644f, submittedOrderId=None
+-- T7 | SELECT orderId, status, amount, createdAt, refundedAt FROM Payments WHERE orderId IN ('ORD-1007')
+-- T6 retries used up | SELECT * FROM Orders WHERE orderId IN ('ORD-1016')
+   orderId=ORD-1016, customerId=CUST-101, status=REJECTED, reason=PAYMENT_UNAVAILABLE, reasonDetail=None, subtotal=25.00, discount=0.00, deliveryCharge=0.00, totalAmount=25.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:32, processedAt=2026-12-26 19:38:53, inventoryStatus=RELEASED, notificationStatus=SENT, executionName=4284fbde-901e-00a3-5b70-95a62806898f_82023022-10de-5316-8efa-0caf9c3ec908, submittedOrderId=None
+-- T6 retries used up | SELECT orderId, status, amount, createdAt, refundedAt FROM Payments WHERE orderId IN ('ORD-1016')
+-- X3 | SELECT * FROM Orders WHERE orderId IN ('ORD-2004')
+   orderId=ORD-2004, customerId=CUST-101, status=FAILED, reason=TECHNICAL_ERROR, reasonDetail=finalize_order failed with FinalizeError, subtotal=25.00, discount=0.00, deliveryCharge=0.00, totalAmount=25.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:32, processedAt=2026-12-26 19:38:53, inventoryStatus=RELEASED, notificationStatus=None, executionName=4284fc1f-901e-00a3-1770-95a628068a82_938e7e29-d8bd-5160-bd31-82c9ce9db527, submittedOrderId=None
+-- X3 | SELECT orderId, status, amount, createdAt, refundedAt FROM Payments WHERE orderId IN ('ORD-2004')
+   orderId=ORD-2004, status=REFUNDED, amount=25.00, createdAt=2026-12-26 19:38:38, refundedAt=2026-12-26 19:38:53
+-- X1 | SELECT * FROM Orders WHERE orderId IN ('ORD-2001', 'ORD-2002')
+   orderId=ORD-2001, customerId=CUST-101, status=CONFIRMED, reason=None, reasonDetail=None, subtotal=150.00, discount=0.00, deliveryCharge=0.00, totalAmount=150.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:32, processedAt=2026-12-26 19:38:39, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=4284fb2e-901e-00a3-3570-95a628068666_23f9e0d0-8b1f-5f56-bd7e-18e7cc704a59, submittedOrderId=None
+   orderId=ORD-2002, customerId=CUST-102, status=REJECTED, reason=INSUFFICIENT_STOCK, reasonDetail=None, subtotal=150.00, discount=0.00, deliveryCharge=0.00, totalAmount=150.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:38:34, processedAt=2026-12-26 19:38:37, inventoryStatus=NONE, notificationStatus=SENT, executionName=4284fb6b-901e-00a3-6e70-95a62806873a_47843dcc-e7bb-5f38-9822-b9a7ddf692f4, submittedOrderId=None
+-- X1 | SELECT orderId, status, amount, createdAt, refundedAt FROM Payments WHERE orderId IN ('ORD-2001', 'ORD-2002')
+   orderId=ORD-2001, status=SUCCEEDED, amount=150.00, createdAt=2026-12-26 19:38:37, refundedAt=None
+-- stock | SELECT productId, availableQuantity, reservedQuantity FROM Products ORDER BY productId
+   productId=P100, availableQuantity=98, reservedQuantity=0
+   productId=P200, availableQuantity=49, reservedQuantity=0
+   productId=P300, availableQuantity=20, reservedQuantity=0
+   productId=P400, availableQuantity=0, reservedQuantity=0
+   stock as expected: True
+==== Group C: T5, T6 temporary failure, X2 (all confirmed)
+19:39:00 upload exit 0 Uploaded samples\t5-multiple-products.json to orderlabdatavubwwl7ktgce/orders/incoming/t5-multiple-products-20261226T193858Z.json; Uploaded samples\t6-temporary-payment-failure.json to orderlabdatavubwwl7ktgce/orders/incoming/t6-temporary-payment-failure-20261226T193859Z.json; Uploaded samples\x2-notification-failure.json to orderlabdatavubwwl7ktgce/orders/incoming/x2-notification-failure-20261226T193859Z.json 
+19:39:24 finished after 25s
+-- T5 | SELECT * FROM Orders WHERE orderId = 'ORD-1005'
+   orderId=ORD-1005, customerId=CUST-101, status=CONFIRMED, reason=None, reasonDetail=None, subtotal=754.90, discount=75.49, deliveryCharge=15.00, totalAmount=694.41, paymentMethod=CREDIT_CARD, deliveryType=EXPRESS, receivedAt=2026-12-26 19:39:11, processedAt=2026-12-26 19:39:14, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=48c27cbf-601e-0098-3d70-95e38c060a99_09260cb1-8f11-5db0-8a39-e2c95f9de303, submittedOrderId=None
+-- T5 | SELECT orderId, status, amount, createdAt FROM Payments WHERE orderId = 'ORD-1005'
+   orderId=ORD-1005, status=SUCCEEDED, amount=694.41, createdAt=2026-12-26 19:39:13
+-- T6 temporary failure | SELECT * FROM Orders WHERE orderId = 'ORD-1006'
+   orderId=ORD-1006, customerId=CUST-101, status=CONFIRMED, reason=None, reasonDetail=None, subtotal=25.00, discount=0.00, deliveryCharge=0.00, totalAmount=25.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:39:12, processedAt=2026-12-26 19:39:20, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=48c27cea-601e-0098-5a70-95e38c060ba3_acf5d4b7-ec71-5950-b8f9-bb1778064dde, submittedOrderId=None
+-- T6 temporary failure | SELECT orderId, status, amount, createdAt FROM Payments WHERE orderId = 'ORD-1006'
+   orderId=ORD-1006, status=SUCCEEDED, amount=25.00, createdAt=2026-12-26 19:39:20
+-- X2 | SELECT * FROM Orders WHERE orderId = 'ORD-2003'
+   orderId=ORD-2003, customerId=CUST-101, status=CONFIRMED, reason=None, reasonDetail=None, subtotal=25.00, discount=0.00, deliveryCharge=0.00, totalAmount=25.00, paymentMethod=CREDIT_CARD, deliveryType=STANDARD, receivedAt=2026-12-26 19:39:12, processedAt=2026-12-26 19:39:15, inventoryStatus=CONSUMED, notificationStatus=FAILED, executionName=48c27d01-601e-0098-6a70-95e38c060c8f_8c4b22a0-5d2a-5216-bf3d-9802698ead4b, submittedOrderId=None
+-- X2 | SELECT orderId, status, amount, createdAt FROM Payments WHERE orderId = 'ORD-2003'
+   orderId=ORD-2003, status=SUCCEEDED, amount=25.00, createdAt=2026-12-26 19:39:15
+-- T5 | SELECT * FROM OrderItems WHERE orderId = 'ORD-1005'
+   orderId=ORD-1005, productId=P100, quantity=1, unitPrice=25.00, lineTotal=25.00
+   orderId=ORD-1005, productId=P200, quantity=1, unitPrice=89.90, lineTotal=89.90
+   orderId=ORD-1005, productId=P300, quantity=2, unitPrice=320.00, lineTotal=640.00
+-- stock | SELECT productId, availableQuantity, reservedQuantity FROM Products ORDER BY productId
+   productId=P100, availableQuantity=95, reservedQuantity=0
+   productId=P200, availableQuantity=48, reservedQuantity=0
+   productId=P300, availableQuantity=18, reservedQuantity=0
+   productId=P400, availableQuantity=0, reservedQuantity=0
+   stock as expected: True
+-- T8 again | SELECT COUNT(*) AS payments FROM Payments WHERE orderId = 'ORD-1001'
+   payments=1
+-- all orders | SELECT orderId, status, reason, inventoryStatus, notificationStatus, executionName FROM Orders ORDER BY orderId
+   orderId=ORD-1001, status=CONFIRMED, reason=None, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=ae076bd2-201e-00fb-3070-957e77062bba_a38b3f43-e43b-56ce-ac62-44cc5352f414
+   orderId=ORD-1003, status=REJECTED, reason=INSUFFICIENT_STOCK, inventoryStatus=NONE, notificationStatus=SENT, executionName=95e9fed0-c01e-004a-2070-956062063207_eaf787dd-efb4-5740-8eca-d1772610e818
+   orderId=ORD-1004, status=REJECTED, reason=CUSTOMER_BLOCKED, inventoryStatus=NONE, notificationStatus=SENT, executionName=95e9ff47-c01e-004a-1270-956062063393_3d7ad3c0-f24f-5629-ac80-7135e5113ba4
+   orderId=ORD-1005, status=CONFIRMED, reason=None, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=48c27cbf-601e-0098-3d70-95e38c060a99_09260cb1-8f11-5db0-8a39-e2c95f9de303
+   orderId=ORD-1006, status=CONFIRMED, reason=None, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=48c27cea-601e-0098-5a70-95e38c060ba3_acf5d4b7-ec71-5950-b8f9-bb1778064dde
+   orderId=ORD-1007, status=REJECTED, reason=PAYMENT_DECLINED, inventoryStatus=RELEASED, notificationStatus=SENT, executionName=4284fba8-901e-00a3-2770-95a628068824_faeed8fe-74c1-5080-ae12-a5cdea17644f
+   orderId=ORD-1016, status=REJECTED, reason=PAYMENT_UNAVAILABLE, inventoryStatus=RELEASED, notificationStatus=SENT, executionName=4284fbde-901e-00a3-5b70-95a62806898f_82023022-10de-5316-8efa-0caf9c3ec908
+   orderId=ORD-2001, status=CONFIRMED, reason=None, inventoryStatus=CONSUMED, notificationStatus=SENT, executionName=4284fb2e-901e-00a3-3570-95a628068666_23f9e0d0-8b1f-5f56-bd7e-18e7cc704a59
+   orderId=ORD-2002, status=REJECTED, reason=INSUFFICIENT_STOCK, inventoryStatus=NONE, notificationStatus=SENT, executionName=4284fb6b-901e-00a3-6e70-95a62806873a_47843dcc-e7bb-5f38-9822-b9a7ddf692f4
+   orderId=ORD-2003, status=CONFIRMED, reason=None, inventoryStatus=CONSUMED, notificationStatus=FAILED, executionName=48c27d01-601e-0098-6a70-95e38c060c8f_8c4b22a0-5d2a-5216-bf3d-9802698ead4b
+   orderId=ORD-2004, status=FAILED, reason=TECHNICAL_ERROR, inventoryStatus=RELEASED, notificationStatus=None, executionName=4284fc1f-901e-00a3-1770-95a628068a82_938e7e29-d8bd-5160-bd31-82c9ce9db527
+   orderId=UNREGISTERED#95e9fe07-c01e-004a-6270-956062062eb3_b40868a8-1b1d-5f4d-a69b-43e67363a44d, status=REJECTED, reason=INVALID_ORDER, inventoryStatus=NONE, notificationStatus=None, executionName=95e9fe07-c01e-004a-6270-956062062eb3_b40868a8-1b1d-5f4d-a69b-43e67363a44d
+   orderId=UNREGISTERED#95e9fe41-c01e-004a-1b70-956062062fdd_c05e2dea-9c1d-58a1-b409-6f8f93e77a87, status=REJECTED, reason=INVALID_ORDER, inventoryStatus=NONE, notificationStatus=None, executionName=95e9fe41-c01e-004a-1b70-956062062fdd_c05e2dea-9c1d-58a1-b409-6f8f93e77a87

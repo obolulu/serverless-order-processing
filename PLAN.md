@@ -1,6 +1,6 @@
 # Project Plan
 
-**Status (2026-12-26):** moving from AWS to Azure. The Azure code is **written, not verified on Azure** (phase A1): all local tests pass, but nothing has been deployed. Next: phase A2, which needs the student. From there, follow the [Azure checklist](docs/azure-checklist.md). Repository: <https://github.com/obolulu/serverless-order-processing>
+**Status (2026-12-26):** moving from AWS to Azure. Phases A3 to A5 are **done**: everything is deployed to `order-lab` in France Central, and all 15 tests passed on Azure. Next: the failure alert and screenshots (phase A6), sections 12 and 13 of the [Azure checklist](docs/azure-checklist.md). Repository: <https://github.com/obolulu/serverless-order-processing>
 
 Phases, risks and task details: [azure-plan.md](docs/azure-plan.md)
 

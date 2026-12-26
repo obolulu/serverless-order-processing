@@ -43,23 +43,22 @@ Logs, failures, metrics -> Application Insights
 |---|---|---|---|
 | [x] | A1 | **Code:** tasks 1-6 below | All local tests pass |
 | [ ] | A2 | **Setup** (student): Azure account, budget alert, Azure CLI, Functions Core Tools, ODBC Driver 18, git repository | `az account show` works |
-| [ ] | A3 | **Deploy:** Bicep, database setup, code (from here, follow [azure-checklist.md](azure-checklist.md)) | Seeded rows are visible; all functions are listed |
-| [ ] | A4 | **Order workflow and failure paths** | T1-T10 and X1-X3 pass on Azure |
-| [ ] | A5 | **Reporting** | T11 and X4 pass on Azure |
+| [x] | A3 | **Deploy:** Bicep, database setup, code (from here, follow [azure-checklist.md](azure-checklist.md)) | Seeded rows are visible; all functions are listed |
+| [x] | A4 | **Order workflow and failure paths** | T1-T10 and X1-X3 pass on Azure |
+| [x] | A5 | **Reporting** | T11 and X4 pass on Azure |
 | [ ] | A6 | **Monitoring:** failure query, alert, screenshots | A failed step can be traced to its cause |
 | [ ] | A7 | **README**, five answers in Azure terms, diagram (student) | Checklists in submission.md are complete |
 | [ ] | A8 | **Video**, submission, then delete the resource group | Links open in a private window; no resources remain |
 
 ## Risks
 
-- **Not tested on real Azure SQL yet.** Local tests use SQLite with the same SQL text. Locking, deadlocks and driver behaviour are proven only in A4. Set `TEST_SQL_CONNECTION` to run the database tests on a real, empty database.
-- **Bicep is not compiled locally** until the Azure CLI is installed.
-- **ODBC driver:** Microsoft lists Driver 18 for Python 3.11 and later on Functions. Confirm at the first deployment.
-- **Auto-pause:** a paused database refuses the first connections. The busy retries wait 60 seconds in total; before the video, wake it with a query.
-- **Not confirmed in Microsoft's documentation:** that Event Grid writes base64 to storage queues, as `host.json` expects, and that the queue-level roles in Bicep are enough. If either is wrong, no order starts, or failed messages do not reach the poison queue.
+- **Local tests use SQLite** with the same SQL text. The A4 tests ran on Azure SQL, but no two of their transactions were seen competing for the same row at the same instant. Set `TEST_SQL_CONNECTION` to run the database tests on a real, empty database.
+- **Auto-pause:** a paused database refuses the first connections. The busy retries wait 60 seconds in total, plus about 15 seconds for each failed attempt. In X4 the database took about 85 seconds to wake and the fifth of seven attempts succeeded. Before the video, wake it with a query.
+- **Poison queue not proven yet:** T1 showed that Event Grid's messages can be read as `host.json` expects and that the app's roles on `order-events` are enough. Its role on `order-events-poison` has not been used; if it is not enough, messages that keep failing do not reach that queue.
 - **Instance limit:** `maximumInstanceCount` is 5, but [users report](https://github.com/Azure/Azure-Functions/issues/2669) apps going above it. Watch the instance count and database connections during the tests.
 - **Role assignments** can take minutes to work after deployment.
-- **Region:** student subscriptions may limit regions and SQL or Flex availability. Check before A3.
+- **Event Grid's roles are on the whole data storage account.** With roles on only the `order-events` queue and the `event-dead-letter` container, creating the subscription failed three times (2026-12-26); it worked at once with the [account-level roles Microsoft documents](https://learn.microsoft.com/en-us/azure/event-grid/managed-service-identity). The cost is that its identity could also write to the other containers and queue.
+- **Region:** the student subscription allows five regions (listed in the [checklist](azure-checklist.md)). France Central had room for SQL and Flex Consumption.
 
 ---
 

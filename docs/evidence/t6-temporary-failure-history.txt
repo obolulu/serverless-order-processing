@@ -1,0 +1,52 @@
+timestamp | step | state | reason
+2026-12-26T19:39:11.699Z | order_processing | Started | 
+2026-12-26T19:39:11.797Z | validate_order | Scheduled | order_processing
+2026-12-26T19:39:11.798Z | order_processing | Awaited | 
+2026-12-26T19:39:11.900Z | validate_order | Started | 
+2026-12-26T19:39:11.947Z | validate_order | Completed | 
+2026-12-26T19:39:12.103Z | register_order | Scheduled | order_processing
+2026-12-26T19:39:12.104Z | order_processing | Awaited | 
+2026-12-26T19:39:12.117Z | register_order | Started | 
+2026-12-26T19:39:12.625Z | register_order | Completed | 
+2026-12-26T19:39:12.707Z | check_customer | Scheduled | order_processing
+2026-12-26T19:39:12.707Z | check_product | Scheduled | order_processing
+2026-12-26T19:39:12.708Z | order_processing | Awaited | 
+2026-12-26T19:39:12.741Z | check_customer | Started | 
+2026-12-26T19:39:12.804Z | check_product | Started | 
+2026-12-26T19:39:13.816Z | check_customer | Completed | 
+2026-12-26T19:39:13.819Z | check_product | Completed | 
+2026-12-26T19:39:13.898Z | calculate_total | Scheduled | order_processing
+2026-12-26T19:39:13.899Z | order_processing | Awaited | 
+2026-12-26T19:39:13.913Z | calculate_total | Started | 
+2026-12-26T19:39:13.918Z | calculate_total | Completed | 
+2026-12-26T19:39:14.002Z | reserve_inventory | Scheduled | order_processing
+2026-12-26T19:39:14.002Z | order_processing | Awaited | 
+2026-12-26T19:39:14.015Z | reserve_inventory | Started | 
+2026-12-26T19:39:14.609Z | reserve_inventory | Completed | 
+2026-12-26T19:39:14.637Z | process_payment | Scheduled | order_processing
+2026-12-26T19:39:14.638Z | order_processing | Awaited | 
+2026-12-26T19:39:14.651Z | process_payment | Started | 
+2026-12-26T19:39:15.217Z | process_payment | Failed | System.Exception
+2026-12-26T19:39:15.308Z | order_processing | Listening | CreateTimer:2026-12-26T19:39:17.2985780Z
+2026-12-26T19:39:15.308Z | order_processing | Awaited | 
+2026-12-26T19:39:16.507Z | order_processing | TimerExpired | 
+2026-12-26T19:39:16.507Z | process_payment | Scheduled | order_processing
+2026-12-26T19:39:16.508Z | order_processing | Awaited | 
+2026-12-26T19:39:16.522Z | process_payment | Started | 
+2026-12-26T19:39:16.661Z | process_payment | Failed | System.Exception
+2026-12-26T19:39:16.694Z | order_processing | Listening | CreateTimer:2026-12-26T19:39:20.6858910Z
+2026-12-26T19:39:16.694Z | order_processing | Awaited | 
+2026-12-26T19:39:20.262Z | order_processing | TimerExpired | 
+2026-12-26T19:39:20.262Z | process_payment | Scheduled | order_processing
+2026-12-26T19:39:20.262Z | order_processing | Awaited | 
+2026-12-26T19:39:20.277Z | process_payment | Started | 
+2026-12-26T19:39:20.534Z | process_payment | Completed | 
+2026-12-26T19:39:20.604Z | finalize_order | Scheduled | order_processing
+2026-12-26T19:39:20.604Z | order_processing | Awaited | 
+2026-12-26T19:39:20.619Z | finalize_order | Started | 
+2026-12-26T19:39:20.845Z | finalize_order | Completed | 
+2026-12-26T19:39:20.908Z | send_notification | Scheduled | order_processing
+2026-12-26T19:39:20.909Z | order_processing | Awaited | 
+2026-12-26T19:39:20.935Z | send_notification | Started | 
+2026-12-26T19:39:21.290Z | send_notification | Completed | 
+2026-12-26T19:39:21.321Z | order_processing | Completed | 

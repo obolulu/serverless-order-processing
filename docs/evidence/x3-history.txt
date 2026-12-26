@@ -1,0 +1,68 @@
+timestamp | step | state | reason
+2026-12-26T19:38:31.849Z | order_processing | Started | 
+2026-12-26T19:38:31.852Z | validate_order | Scheduled | order_processing
+2026-12-26T19:38:31.853Z | order_processing | Awaited | 
+2026-12-26T19:38:31.867Z | validate_order | Started | 
+2026-12-26T19:38:31.899Z | validate_order | Completed | 
+2026-12-26T19:38:32.035Z | register_order | Scheduled | order_processing
+2026-12-26T19:38:32.036Z | order_processing | Awaited | 
+2026-12-26T19:38:32.051Z | register_order | Started | 
+2026-12-26T19:38:32.625Z | register_order | Completed | 
+2026-12-26T19:38:32.906Z | check_customer | Scheduled | order_processing
+2026-12-26T19:38:32.906Z | check_product | Scheduled | order_processing
+2026-12-26T19:38:32.906Z | order_processing | Awaited | 
+2026-12-26T19:38:33.012Z | check_product | Started | 
+2026-12-26T19:38:33.020Z | check_customer | Started | 
+2026-12-26T19:38:34.700Z | check_customer | Completed | 
+2026-12-26T19:38:34.807Z | order_processing | Awaited | 
+2026-12-26T19:38:34.826Z | check_product | Completed | 
+2026-12-26T19:38:35.021Z | calculate_total | Scheduled | order_processing
+2026-12-26T19:38:35.021Z | order_processing | Awaited | 
+2026-12-26T19:38:35.123Z | calculate_total | Started | 
+2026-12-26T19:38:35.216Z | calculate_total | Completed | 
+2026-12-26T19:38:35.497Z | reserve_inventory | Scheduled | order_processing
+2026-12-26T19:38:35.498Z | order_processing | Awaited | 
+2026-12-26T19:38:35.518Z | reserve_inventory | Started | 
+2026-12-26T19:38:36.645Z | reserve_inventory | Completed | 
+2026-12-26T19:38:36.734Z | process_payment | Scheduled | order_processing
+2026-12-26T19:38:36.734Z | order_processing | Awaited | 
+2026-12-26T19:38:36.811Z | process_payment | Started | 
+2026-12-26T19:38:38.019Z | process_payment | Completed | 
+2026-12-26T19:38:38.214Z | finalize_order | Scheduled | order_processing
+2026-12-26T19:38:38.214Z | order_processing | Awaited | 
+2026-12-26T19:38:38.299Z | finalize_order | Started | 
+2026-12-26T19:38:39.117Z | finalize_order | Failed | System.Exception
+2026-12-26T19:38:39.217Z | order_processing | Listening | CreateTimer:2026-12-26T19:38:41.2081410Z
+2026-12-26T19:38:39.218Z | order_processing | Awaited | 
+2026-12-26T19:38:40.512Z | order_processing | TimerExpired | 
+2026-12-26T19:38:40.512Z | finalize_order | Scheduled | order_processing
+2026-12-26T19:38:40.514Z | order_processing | Awaited | 
+2026-12-26T19:38:40.609Z | finalize_order | Started | 
+2026-12-26T19:38:41.312Z | finalize_order | Failed | System.Exception
+2026-12-26T19:38:41.422Z | order_processing | Listening | CreateTimer:2026-12-26T19:38:45.4087900Z
+2026-12-26T19:38:41.422Z | order_processing | Awaited | 
+2026-12-26T19:38:44.462Z | order_processing | TimerExpired | 
+2026-12-26T19:38:44.462Z | finalize_order | Scheduled | order_processing
+2026-12-26T19:38:44.463Z | order_processing | Awaited | 
+2026-12-26T19:38:44.478Z | finalize_order | Started | 
+2026-12-26T19:38:44.631Z | finalize_order | Failed | System.Exception
+2026-12-26T19:38:44.714Z | order_processing | Listening | CreateTimer:2026-12-26T19:38:52.7051030Z
+2026-12-26T19:38:44.715Z | order_processing | Awaited | 
+2026-12-26T19:38:52.634Z | order_processing | TimerExpired | 
+2026-12-26T19:38:52.634Z | finalize_order | Scheduled | order_processing
+2026-12-26T19:38:52.635Z | order_processing | Awaited | 
+2026-12-26T19:38:52.657Z | finalize_order | Started | 
+2026-12-26T19:38:52.801Z | finalize_order | Failed | System.Exception
+2026-12-26T19:38:53.016Z | compensate_order | Scheduled | order_processing
+2026-12-26T19:38:53.017Z | order_processing | Awaited | 
+2026-12-26T19:38:53.031Z | compensate_order | Started | 
+2026-12-26T19:38:53.190Z | compensate_order | Completed | 
+2026-12-26T19:38:53.242Z | reject_order | Scheduled | order_processing
+2026-12-26T19:38:53.243Z | order_processing | Awaited | 
+2026-12-26T19:38:53.299Z | reject_order | Started | 
+2026-12-26T19:38:53.622Z | reject_order | Completed | 
+2026-12-26T19:38:53.661Z | order_processing | Failed | DurableTask.Core.Exceptions.OrchestrationFailureException
+   at Microsoft.Azure.WebJobs.Extensions.DurableTask.OutOfProcOrchestrationShim.ScheduleDurableTaskEvents(OrchestrationInvocationResult result) in /_/src/WebJobs.Extensions.DurableTask/Listener/OutOfProcOrchestrationShim.cs:line 105
+   at Microsoft.Azure.WebJobs.Extensions.DurableTask.OutOfProcOrchestrationShim.HandleDurableTaskReplay(OrchestrationInvocationResult executionJson) in /_/src/WebJobs.Extensions.DurableTask/Listener/OutOfProcOrchestrationShim.cs:line 69
+   at Microsoft.Azure.WebJobs.Extensions.DurableTask.TaskOrchestrationShim.TraceAndReplay(Object result, Exception ex) in /_/src/WebJobs.Extensions.DurableTask/Listener/TaskOrchestrationShim.cs:line 242
+   at Microsoft.Azure.WebJobs.Extensions.DurableTask.TaskOrchestrationShim.InvokeUserCodeAndHandleResults(RegisteredFunctionInfo orchestratorInfo, OrchestrationContext innerContext) in /_/src/WebJobs.Extensions.DurableTask/Listener/TaskOrchestrationShim.cs:line 181

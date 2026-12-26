@@ -47,7 +47,7 @@ foreach ($p in "Microsoft.Web","Microsoft.Storage","Microsoft.Sql","Microsoft.Ev
 
 ## 4. Resource group
 
-Choose a region from this list. Student subscriptions often allow only some regions.
+The project uses France Central. The student subscription allows only `francecentral`, `spaincentral`, `swedencentral`, `uaenorth` and `switzerlandnorth`; all five are in this list of Flex Consumption regions:
 
 ```powershell
 az functionapp list-flexconsumption-locations --output table
@@ -55,7 +55,7 @@ az functionapp list-flexconsumption-locations --output table
 
 ```powershell
 $Rg = "order-lab"
-$Location = "<region from the list, for example westeurope>"
+$Location = "francecentral"
 az group create --name $Rg --location $Location
 ```
 
@@ -115,7 +115,7 @@ $App, $Data, $Sql, $Db
 
 Running it again resets prices and stock. Do that only while no order is running. It never touches orders or payments.
 
-**To run SQL queries:** Portal > your SQL database > **Query editor** > sign in with Microsoft Entra. Close the tab when you are done: an open connection keeps the database awake and uses the free allowance. If the editor refuses your IP address, add the address it shows (server > **Networking**).
+**To run SQL queries:** Portal > your SQL database > **Query editor** > sign in with Microsoft Entra. Close the tab when you are done: an open connection keeps the database awake and uses the free allowance. If the editor or a script refuses your IP address, your address has changed: update the `client` rule to the address in the message (server > **Networking**).
 
 - [ ] `SELECT * FROM Customers; SELECT * FROM Products;` shows 3 customers and 4 products.
 
@@ -253,7 +253,7 @@ Status of every workflow instance:
 
 ```kusto
 traces
-| where timestamp > ago(24h) and customDimensions.Category == "Host.Triggers.DurableTask"
+| where timestamp > ago(24h) and isnotempty(customDimensions["prop__state"])
 | extend functionName = tostring(customDimensions["prop__functionName"]), instanceId = tostring(customDimensions["prop__instanceId"]), state = tostring(customDimensions["prop__state"])
 | where functionName in ("order_processing", "reporting") and tostring(customDimensions["prop__isReplay"]) != "True"
 | summarize arg_max(timestamp, state) by instanceId, functionName
@@ -265,7 +265,7 @@ History of one instance (its steps, failures and retries):
 ```kusto
 let id = "<executionName of the order, up to the _>";
 traces
-| where timestamp > ago(24h) and customDimensions.Category == "Host.Triggers.DurableTask"
+| where timestamp > ago(24h) and isnotempty(customDimensions["prop__state"])
 | where tostring(customDimensions["prop__instanceId"]) == id and tostring(customDimensions["prop__isReplay"]) != "True"
 | project timestamp, step = tostring(customDimensions["prop__functionName"]), state = tostring(customDimensions["prop__state"]), reason = tostring(customDimensions["prop__reason"])
 | order by timestamp asc

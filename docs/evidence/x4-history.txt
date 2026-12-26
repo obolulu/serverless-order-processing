@@ -1,0 +1,39 @@
+timestamp | step | state | reason
+2026-12-26T19:15:19.5263177Z | reporting | Started | 
+2026-12-26T19:15:19.5847654Z | aggregate_orders | Scheduled | reporting
+2026-12-26T19:15:19.5964921Z | reporting | Awaited | 
+2026-12-26T19:15:19.6984423Z | aggregate_orders | Started | 
+2026-12-26T19:15:34.9718787Z | aggregate_orders | Failed | System.Exception
+2026-12-26T19:15:35.1026246Z | reporting | Listening | CreateTimer:2026-12-26T19:15:36.0674250Z
+2026-12-26T19:15:35.105183Z | reporting | Awaited | 
+2026-12-26T19:15:35.1719346Z | reporting | TimerExpired | 
+2026-12-26T19:15:35.1723689Z | aggregate_orders | Scheduled | reporting
+2026-12-26T19:15:35.1729045Z | reporting | Awaited | 
+2026-12-26T19:15:35.1879147Z | aggregate_orders | Started | 
+2026-12-26T19:15:50.3892689Z | aggregate_orders | Failed | System.Exception
+2026-12-26T19:15:50.4254574Z | reporting | Listening | CreateTimer:2026-12-26T19:15:52.4179960Z
+2026-12-26T19:15:50.4258752Z | reporting | Awaited | 
+2026-12-26T19:15:51.4833368Z | reporting | TimerExpired | 
+2026-12-26T19:15:51.4835057Z | aggregate_orders | Scheduled | reporting
+2026-12-26T19:15:51.4839258Z | reporting | Awaited | 
+2026-12-26T19:15:51.4989967Z | aggregate_orders | Started | 
+2026-12-26T19:16:06.7097206Z | aggregate_orders | Failed | System.Exception
+2026-12-26T19:16:06.7463751Z | reporting | Listening | CreateTimer:2026-12-26T19:16:10.7367190Z
+2026-12-26T19:16:06.7470301Z | reporting | Awaited | 
+2026-12-26T19:16:09.7893302Z | reporting | TimerExpired | 
+2026-12-26T19:16:09.7895704Z | aggregate_orders | Scheduled | reporting
+2026-12-26T19:16:09.7900988Z | reporting | Awaited | 
+2026-12-26T19:16:09.8044009Z | aggregate_orders | Started | 
+2026-12-26T19:16:24.9757094Z | aggregate_orders | Failed | System.Exception
+2026-12-26T19:16:25.0178108Z | reporting | Listening | CreateTimer:2026-12-26T19:16:33.0056430Z
+2026-12-26T19:16:25.0184316Z | reporting | Awaited | 
+2026-12-26T19:16:32.1119602Z | reporting | TimerExpired | 
+2026-12-26T19:16:32.1121269Z | aggregate_orders | Scheduled | reporting
+2026-12-26T19:16:32.112543Z | reporting | Awaited | 
+2026-12-26T19:16:32.1354837Z | aggregate_orders | Started | 
+2026-12-26T19:16:43.8441138Z | aggregate_orders | Completed | 
+2026-12-26T19:16:43.882435Z | write_report | Scheduled | reporting
+2026-12-26T19:16:43.8829055Z | reporting | Awaited | 
+2026-12-26T19:16:43.899657Z | write_report | Started | 
+2026-12-26T19:16:44.5453376Z | write_report | Completed | 
+2026-12-26T19:16:44.5882754Z | reporting | Completed | 

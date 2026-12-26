@@ -385,9 +385,11 @@ resource systemTopic 'Microsoft.EventGrid/systemTopics@2025-02-15' = {
   }
 }
 
+// On the whole account, as Microsoft documents: with roles on only the queue and the
+// container, Event Grid refused to create the subscription.
 resource eventSendRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  scope: orderQueue
-  name: guid(orderQueue.id, systemTopic.id, roles.queueDataMessageSender)
+  scope: dataStorage
+  name: guid(dataStorage.id, systemTopic.id, roles.queueDataMessageSender)
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.queueDataMessageSender)
     principalId: systemTopic.identity.principalId
@@ -396,8 +398,8 @@ resource eventSendRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 }
 
 resource deadLetterRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
-  scope: deadLetterContainer
-  name: guid(deadLetterContainer.id, systemTopic.id, roles.blobDataContributor)
+  scope: dataStorage
+  name: guid(dataStorage.id, systemTopic.id, roles.blobDataContributor)
   properties: {
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roles.blobDataContributor)
     principalId: systemTopic.identity.principalId

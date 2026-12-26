@@ -1,0 +1,39 @@
+timestamp | step | state | reason
+2026-12-26T19:38:31.752Z | order_processing | Started | 
+2026-12-26T19:38:31.757Z | validate_order | Scheduled | order_processing
+2026-12-26T19:38:31.758Z | order_processing | Awaited | 
+2026-12-26T19:38:31.780Z | validate_order | Started | 
+2026-12-26T19:38:31.798Z | validate_order | Completed | 
+2026-12-26T19:38:31.867Z | register_order | Scheduled | order_processing
+2026-12-26T19:38:31.867Z | order_processing | Awaited | 
+2026-12-26T19:38:31.877Z | register_order | Started | 
+2026-12-26T19:38:32.443Z | register_order | Completed | 
+2026-12-26T19:38:32.539Z | check_customer | Scheduled | order_processing
+2026-12-26T19:38:32.539Z | check_product | Scheduled | order_processing
+2026-12-26T19:38:32.540Z | order_processing | Awaited | 
+2026-12-26T19:38:32.613Z | check_customer | Started | 
+2026-12-26T19:38:32.620Z | check_product | Started | 
+2026-12-26T19:38:34.121Z | check_customer | Completed | 
+2026-12-26T19:38:34.299Z | order_processing | Awaited | 
+2026-12-26T19:38:34.709Z | check_product | Completed | 
+2026-12-26T19:38:34.811Z | calculate_total | Scheduled | order_processing
+2026-12-26T19:38:34.811Z | order_processing | Awaited | 
+2026-12-26T19:38:34.911Z | calculate_total | Started | 
+2026-12-26T19:38:34.998Z | calculate_total | Completed | 
+2026-12-26T19:38:35.118Z | reserve_inventory | Scheduled | order_processing
+2026-12-26T19:38:35.120Z | order_processing | Awaited | 
+2026-12-26T19:38:35.206Z | reserve_inventory | Started | 
+2026-12-26T19:38:36.529Z | reserve_inventory | Completed | 
+2026-12-26T19:38:36.707Z | process_payment | Scheduled | order_processing
+2026-12-26T19:38:36.707Z | order_processing | Awaited | 
+2026-12-26T19:38:36.722Z | process_payment | Started | 
+2026-12-26T19:38:37.805Z | process_payment | Completed | 
+2026-12-26T19:38:37.910Z | finalize_order | Scheduled | order_processing
+2026-12-26T19:38:37.911Z | order_processing | Awaited | 
+2026-12-26T19:38:38.000Z | finalize_order | Started | 
+2026-12-26T19:38:39.018Z | finalize_order | Completed | 
+2026-12-26T19:38:39.116Z | send_notification | Scheduled | order_processing
+2026-12-26T19:38:39.116Z | order_processing | Awaited | 
+2026-12-26T19:38:39.198Z | send_notification | Started | 
+2026-12-26T19:38:41.017Z | send_notification | Completed | 
+2026-12-26T19:38:41.118Z | order_processing | Completed | 

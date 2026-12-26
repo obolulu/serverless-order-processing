@@ -147,8 +147,8 @@ def test_role_assignments_are_exactly_these():
         ("functionApp", "orderQueue", "queueDataReader"),
         ("functionApp", "orderQueue", "queueDataMessageProcessor"),
         ("functionApp", "poisonQueue", "queueDataMessageSender"),
-        ("systemTopic", "orderQueue", "queueDataMessageSender"),
-        ("systemTopic", "deadLetterContainer", "blobDataContributor"),
+        ("systemTopic", "dataStorage", "queueDataMessageSender"),
+        ("systemTopic", "dataStorage", "blobDataContributor"),
         ("adminObjectId", "dataStorage", "blobDataContributor"),
     }
 

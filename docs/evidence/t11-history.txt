@@ -1,0 +1,11 @@
+timestamp | step | state | reason
+2026-12-26T19:45:14.707Z | reporting | Started | 
+2026-12-26T19:45:14.774Z | aggregate_orders | Scheduled | reporting
+2026-12-26T19:45:14.786Z | reporting | Awaited | 
+2026-12-26T19:45:14.892Z | aggregate_orders | Started | 
+2026-12-26T19:45:15.200Z | aggregate_orders | Completed | 
+2026-12-26T19:45:15.285Z | write_report | Scheduled | reporting
+2026-12-26T19:45:15.287Z | reporting | Awaited | 
+2026-12-26T19:45:15.305Z | write_report | Started | 
+2026-12-26T19:45:15.982Z | write_report | Completed | 
+2026-12-26T19:45:16.018Z | reporting | Completed | 
