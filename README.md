@@ -21,7 +21,7 @@ timer (report_timer) -> report workflow -> activities -> Azure SQL (read) -> rep
 logs, failures and workflow history -> Application Insights
 ```
 
-<!-- Architecture diagram: add the student's own image here, for example docs/architecture.png -->
+<img width="1165" height="625" alt="image" src="https://github.com/user-attachments/assets/74db3092-2a68-4007-a019-281566fb89b5" />
 
 | In the assignment | Used here | Role |
 |---|---|---|
